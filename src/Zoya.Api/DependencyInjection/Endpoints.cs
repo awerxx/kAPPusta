@@ -26,11 +26,17 @@ internal static class Endpoints
                     options.SubstituteApiVersionInUrl = true;
                 });
 
-        services.AddOpenApi(options => options.AddDocumentTransformer((document, context, cancellationToken) =>
+        AddApiDocumentation(services);
+
+        return services;
+    }
+
+    private static void AddApiDocumentation(IServiceCollection services)
+        => services.AddOpenApi(options => options.AddDocumentTransformer((document, _, _) =>
         {
             document.Info.Version     = _apiVersion.ToString();
             document.Info.Title       = "Zoya API";
-            document.Info.Description = "This API hmm...";
+            document.Info.Description = "This API manages accounts";
             document.Info.Contact = new OpenApiContact
             {
                 Name = "Me",
@@ -42,9 +48,6 @@ internal static class Endpoints
             };
             return Task.CompletedTask;
         }));
-
-        return services;
-    }
 
     public static void UseVersionedApi(this WebApplication app)
     {

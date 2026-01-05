@@ -4,6 +4,7 @@ using Avvr.Kappusta.Zoya.Infrastructure.Persistence;
 using Avvr.Kappusta.Zoya.Web.Admin.Data;
 using Avvr.Kappusta.Zoya.Web.Admin.DependencyInjection;
 using Serilog;
+using StackExchange.Redis;
 
 try
 {
@@ -18,7 +19,13 @@ try
     builder.Services.AddRazorPages();
     builder.Services.AddServerSideBlazor();
     builder.Services.AddScoped<AccountService>();
-    builder.Services.AddScoped<IAccountRepository, DummyAccountRepository>();
+    builder.Services.AddSingleton(_ =>
+    {
+        var muxer = ConnectionMultiplexer.Connect("localhost:6379");
+        var db    = muxer.GetDatabase();
+        return new CachedAccountRepository(db);
+    });
+    builder.Services.AddScoped<IAccountRepository, AccountRepository>();
     builder.Services.RegisterMapsterConfiguration();
 
     builder.Services.ConfigureCors();

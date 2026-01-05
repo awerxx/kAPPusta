@@ -3,6 +3,7 @@
     <ManagePackageVersionsCentrally>true</ManagePackageVersionsCentrally>
   </PropertyGroup>
   <ItemGroup>
+    <PackageVersion Include="NRedisStack" Version="1.1.1" />
     <PackageVersion Include="Scalar.AspNetCore" Version="2.11.0" />
     <PackageVersion Include="TUnit" Version="1.2.11" />
     <PackageVersion Include="Asp.Versioning.Http" Version="8.1.0" />

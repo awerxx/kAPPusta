@@ -4,6 +4,7 @@ using Avvr.Kappusta.Zoya.Domain;
 using Avvr.Kappusta.Zoya.Infrastructure.Persistence;
 using Microsoft.AspNetCore.HttpOverrides;
 using Serilog;
+using StackExchange.Redis;
 
 try
 {
@@ -17,7 +18,13 @@ try
     builder.Services.AddApplication();
 
     builder.Services.RegisterMapsterConfiguration();
-    builder.Services.AddScoped<IAccountRepository, DummyAccountRepository>();
+    builder.Services.AddSingleton(_ =>
+    {
+        var muxer = ConnectionMultiplexer.Connect("localhost:6379");
+        var db    = muxer.GetDatabase();
+        return new CachedAccountRepository(db);
+    });
+    builder.Services.AddScoped<IAccountRepository, AccountRepository>();
     builder.Services.AddVersionedApi();
     builder.Services.ConfigureCors();
 
